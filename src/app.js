@@ -44,8 +44,10 @@ function watch(i,p){const w=W[i],g=w.pages[p],end=p===w.pages.length-1;topic={sp
 // ── 架空のSNS「わたげ」の部品 ──
 const snsHead=(t='わたげ')=>`<header class="snsh"><svg viewBox="0 0 80 80" aria-hidden="true">${puff(40,40,34,{n:14})}</svg><b>${R(t)}</b><span>${R('架空のSNS')}</span></header>`;
 const sns=(body,t,cls='')=>`<div class="sns ${cls}">${snsHead(t)}<div class="snsb">${body}</div></div>`;
-const msg=m=>`<div class="msg ${m.me?'me':''}">${m.me?'':m.un?unknownAva():avatar(m.who,m.mood||'normal')}<div><small>${m.me?R('あなた'):R(m.name)}</small><${m.act?`button type="button" data-act="${m.act}" data-arg="${m.arg}"`:'p'} class="bb ${m.cls||''}" data-say="${esc(m.t)}">${R(m.t)}${m.tag?`<em>${R(m.tag)}</em>`:''}</${m.act?'button':'p'}></div></div>`;
-const react=(c,extra='')=>`<div class="react"><div class="rb ${c.g===2?'good':''}" data-say="${esc(c.say)}">${R(c.say)}</div><svg viewBox="0 0 100 100" class="rface" role="img" aria-label="${c.who[1]}">${bust(...c.who)}</svg>${extra}</div>`;
+// 声の使い分け：男性の絵の人の言葉は「やまと」、ほかは「おねえさん」
+const MEN=['you','riku','teacher','phone'],vo=w=>MEN.includes(w)?'m':'';
+const msg=m=>`<div class="msg ${m.me?'me':''}" data-v="${vo(m.me?'you':m.who)}">${m.me?'':m.un?unknownAva():avatar(m.who,m.mood||'normal')}<div><small>${m.me?R('あなた'):R(m.name)}</small><${m.act?`button type="button" data-act="${m.act}" data-arg="${m.arg}"`:'p'} class="bb ${m.cls||''}" data-say="${esc(m.t)}">${R(m.t)}${m.tag?`<em>${R(m.tag)}</em>`:''}</${m.act?'button':'p'}></div></div>`;
+const react=(c,extra='')=>`<div class="react"><div class="rb ${c.g===2?'good':''}" data-v="${vo(c.who[0])}" data-say="${esc(c.say)}">${R(c.say)}</div><svg viewBox="0 0 100 100" class="rface" role="img" aria-label="${c.who[1]}">${bust(...c.who)}</svg>${extra}</div>`;
 // ── さわって試す ──
 let sc=null;
 function scene(i){sc={i,d:SC[i],tried:new Set(),asked:false};topic=SC[i].topic;sIntro()}
@@ -138,8 +140,8 @@ function tkDraw(){Voice.stop();const st=(n)=>`<ol class="tsteps">${['だれに',
   if(tk.s===0){now='だれに話すか、選んでね';h=st(0)+S('だれになら、話しやすいかな？','big')+grid(WHO,'w',x=>`<svg viewBox="0 0 100 100" aria-hidden="true">${bust(x.cast,'smile')}</svg>`,'wh')+`<div class="foot">${B('x','','相談をとじる','sub')}${cfg.tel||cfg.school?B('tel','','相談先を見る','sub','talk'):''}</div>`}
   if(tk.s===1){now='困っていることを選んでね';h=st(1)+S('どんなことを話す？','big')+grid(TOPIC,'t',()=>'','tp')+`<div class="foot">${B('b','','もどる','sub','back')}</div>`}
   if(tk.s===2){now='お願いしたいことを選んでね';h=st(2)+S('どうしてほしい？','big')+grid(ASK,'a',()=>'','as')+`<div class="foot">${B('b','','もどる','sub','back')}</div>`}
-  if(tk.s===3){const L=line();now='声に出して、言ってみてね';h=st(3)+`<div class="say2"><div class="ln">${L.map(x=>S(x)).join('')}</div><svg viewBox="0 0 100 100" aria-hidden="true">${bust('you','normal')}</svg></div>${S('言いにくいときは、この画面を見せてもいいよ。','cen')}<div class="foot">${B('b','','もどる','sub','back')}${B('ok','','言ってみた','main','next')}</div>`}
-  if(tk.s===4){now='相談の練習ができたね';h=`<div class="say2 r"><svg viewBox="0 0 100 100" aria-hidden="true">${bust(tk.w.cast,'smile')}</svg><div class="ln">${S(tk.a.r)}</div></div>${S('本当に困ったときも、同じように話していいよ。すぐに伝わらなかったら、べつの大人にも話してね。','cen')}<div class="foot">${B('again','','ほかの言い方も作る','sub','redo')}${cfg.tel||cfg.school?B('tel','','相談先を見る','sub','talk'):''}${B('x','','前の画面にもどる','main')}</div>`}
+  if(tk.s===3){const L=line();now='声に出して、言ってみてね';h=st(3)+`<div class="say2"><div class="ln" data-v="${vo('you')}">${L.map(x=>S(x)).join('')}</div><svg viewBox="0 0 100 100" aria-hidden="true">${bust('you','normal')}</svg></div>${S('言いにくいときは、この画面を見せてもいいよ。','cen')}<div class="foot">${B('b','','もどる','sub','back')}${B('ok','','言ってみた','main','next')}</div>`}
+  if(tk.s===4){now='相談の練習ができたね';h=`<div class="say2 r"><svg viewBox="0 0 100 100" aria-hidden="true">${bust(tk.w.cast,'smile')}</svg><div class="ln" data-v="${vo(tk.w.cast)}">${S(tk.a.r)}</div></div>${S('本当に困ったときも、同じように話していいよ。すぐに伝わらなかったら、べつの大人にも話してね。','cen')}<div class="foot">${B('again','','ほかの言い方も作る','sub','redo')}${cfg.tel||cfg.school?B('tel','','相談先を見る','sub','talk'):''}${B('x','','前の画面にもどる','main')}</div>`}
   if(tk.s===5){now='相談先を、たしかめてね';h=S('まず、近くの大人に話してね。電話で相談することもできるよ。','big')+(cfg.school?`<div class="sch"><small>${R('学校の相談先')}</small>${S(cfg.school)}</div>`:'')+(cfg.tel?`<ul class="tels">${TEL.map(t=>`<li>${S(t.n,'','strong')}<b data-say="${t.say}">${t.no}</b>${S(t.d)}<small>${R(t.t)}</small></li>`).join('')}</ul>${S('今すぐ危ないときは、近くの大人をよんで、110番だよ。','cen')}`:'')+`<div class="foot">${B('b0','','もどる','sub','back')}${B('x','','相談をとじる','main')}</div>`}
   sheet.innerHTML=`<div class="scroll tin s${tk.s}">${h}</div>`;setNow(now);
   tkActs={w:i=>{tk.w=WHO[i];tk.s=1;tkDraw()},t:i=>{tk.t=TOPIC[i];tk.s=2;tkDraw()},a:i=>{tk.a=ASK[i];tk.s=3;tkDraw()},b:()=>{tk.s--;tkDraw()},b0:()=>{tk.s=tk.from||0;tkDraw()},ok:()=>{tk.s=4;SFX.good();tkDraw()},again:()=>{tk.s=0;tkDraw()},tel:()=>{tk.from=tk.s;tk.s=5;tkDraw()},x:closeTalk}}
@@ -155,7 +157,7 @@ function openIntro(){Voice.stop();inI=0;intro.hidden=false;introDraw()}
 function closeIntro(){Voice.stop();intro.hidden=true;intro.innerHTML='';try{sessionStorage.setItem('net_intro','1')}catch(e){}}
 function introDraw(){Voice.stop();const p=INTRO[inI],end=inI===INTRO.length-1;
   const keys=[['talk','相談する','困ったときの言い方を、作れるよ','talk'],['read','読み上げ','画面の文を、声で読むよ',''],['rb','ふりがな','出したり、消したりできるよ',''],['snd','音','音を、消せるよ',''],['help','説明','この説明を、もう一度見られるよ','']];
-  intro.innerHTML=`<div class="ibox" role="dialog" aria-modal="true" aria-label="説明"><div class="ih">${dots(INTRO.length,inI)}<button type="button" class="skip" data-act="skip">${R(end?'とじる':'飛ばす')}</button></div><div class="iart">${p.keys?`<ul class="keys">${keys.map(k=>`<li><i class="${k[3]}">${k[0]==='rb'?'<b class="aic">あ</b>':ic(k[0])}</i><div>${S(k[1],'','strong')}${S(k[2],'','span')}</div></li>`).join('')}</ul>`:p.s()}</div><div class="itx">${S(p.h,'ihd','h2')}${S(p.t,'big')}<div class="foot">${inI?B('ib','','もどる','sub','back'):''}${B('iread','','読み上げ','sub','read')}${end?B('skip','','始める','main','next'):B('in','','次へ','main','next')}</div></div></div>`}
+  intro.innerHTML=`<div class="ibox" role="dialog" aria-modal="true" aria-label="説明"><div class="ih">${dots(INTRO.length,inI)}<button type="button" class="skip" data-act="skip">${R(end?'とじる':'飛ばす')}</button></div><div class="iart">${p.keys?`<ul class="keys">${keys.map(k=>`<li><i class="${k[3]}">${k[0]==='rb'?'<b class="aic">あ</b>':ic(k[0])}</i><div>${S(k[1],'','strong')}${S(k[2],'','span')}</div></li>`).join('')}</ul>`:p.s()}</div><div class="itx">${S(p.h,'ihd','h2')}${S(p.t,'big')}${inI?'':'<p class="cred">こえ：ぴよよみあげ（chibi-tts / chibi-runtime / chibi-yomi）と「おねえさん」のこえ　<br>Copyright 2026 Sakasegawa (simulacra-inc)　Apache License 2.0</p>'}<div class="foot">${inI?B('ib','','もどる','sub','back'):''}${B('iread','','読み上げ','sub','read')}${end?B('skip','','始める','main','next'):B('in','','次へ','main','next')}</div></div></div>`}
 const introActs={skip:closeIntro,in:()=>{inI++;introDraw()},ib:()=>{inI--;introDraw()},iread:()=>readNow()};
 // ── 先生・家の人へ ──
 function adultPage(){const draw=()=>{const y=$('.adultp')?.scrollTop||0;screen(`<div class="scroll adultp"><article>
@@ -169,7 +171,8 @@ function adultPage(){const draw=()=>{const y=$('.adultp')?.scrollTop||0;screen(`
   <h2>${R('内容の確認に使ったページ')}</h2><ul class="src">
   <li>文部科学省「24時間子供SOSダイヤル」 mext.go.jp/a_menu/shotou/seitoshidou/1306988.htm</li><li>法務省「こどもの人権110番」 moj.go.jp/JINKEN/jinken112.html</li><li>消費者庁「消費者ホットライン」 caa.go.jp/policies/policy/local_cooperation/local_consumer_administration/hotline/</li><li>警察庁「令和7年版 犯罪被害者白書」相談先一覧（#9110） npa.go.jp/hanzaihigai/whitepaper/2025/</li><li>総務省「インターネットトラブル事例集」 soumu.go.jp/use_the_internet_wisely/trouble/</li><li>国民生活センター（子どものオンラインゲーム課金） kokusen.go.jp/news/data/n-20240313_1.html</li><li>文部科学省「中学校学習指導要領解説 技術・家庭編」</li></ul>
   <p class="fine">電話番号と受付時間は、2026年12月23日に確認しました。変わることがあるので、使う前に各ページで確かめてください。出てくるSNS、ゲーム、学校、町、人は、すべて架空のものです。人数や金額は、説明のための例です。</p>
-  <p class="fine">読み上げは「ぴよよみあげ」（chibi-tts / chibi-runtime、Copyright 2026 Sakasegawa、Apache License 2.0）を使います。最初に使うときに、声のデータを読みこみます。使えないときは、端末の声で読みます。</p></article></div>`,
+  <p class="fine">読み上げは「ぴよよみあげ」を使っています。声は、男性の人物が「やまと」、女性の人物と説明の文が「おねえさん」です。アプリを開いたときに声のデータを読みこみます。用意が間に合わないときや、使えないときは、端末の声で読みます。</p>
+  <p class="fine">chibi-tts / chibi-runtime / chibi-yomi：Copyright 2026 Sakasegawa (simulacra-inc)、Apache License 2.0<br>「おねえさん」の声：chibi-ttsの声の追加機能で学習したモデル。Copyright 2026 Sakasegawa、Apache License 2.0</p></article></div>`,
   {now:'大人の方へのページです',back:()=>{sv();home()},on:{n:v=>{sv();cfg.n=+v;store.set('cfg',cfg);draw()},tel:()=>{sv();cfg.tel=!cfg.tel;store.set('cfg',cfg);draw()}}});$('.adultp').scrollTop=y;$('#schin').addEventListener('input',sv)};
   const sv=()=>{const e=$('#schin');if(e){cfg.school=e.value.trim();store.set('cfg',cfg)}};draw()}
 // ── 上のボタン ──
@@ -177,7 +180,7 @@ function readBtn(){const b=$('#read');if(!b)return;const on=Voice.playing;b.clas
 function readNow(){if(Voice.playing){Voice.stop();return}if(!soundOn){toast('音が消えているよ。「音」のボタンで出せるよ。');return}
   const root=!intro.hidden?intro:!sheet.hidden?sheet:main;const vis=e=>e.offsetParent!==null&&!e.closest('[hidden]');
   let L=[...root.querySelectorAll('#panel [data-say]')].filter(vis);if(!L.length||root!==main)L=[...root.querySelectorAll('[data-say]')].filter(vis);else L=[...root.querySelectorAll('#stage [data-say]')].filter(vis).concat(L);
-  const items=L.filter(e=>!e.closest('.foot,.ih')).map(el=>({el,text:P(el.dataset.say)})).filter(x=>x.text.trim());if(items.length)Voice.read(items)}
+  const items=L.filter(e=>!e.closest('.foot,.ih')).map(el=>({el,text:P(el.dataset.say),v:el.closest('[data-v]')?.dataset.v})).filter(x=>x.text.trim());if(items.length)Voice.read(items)}
 function setRuby(){document.documentElement.classList.toggle('norb',!ruby);$('#ruby').setAttribute('aria-pressed',ruby);$('#ruby .st').innerHTML=R(ruby?'あり':'なし')}
 function setSnd(){$('#snd').setAttribute('aria-pressed',soundOn);$('#snd .ibx').innerHTML=ic(soundOn?'snd':'mute');$('#snd .lb').innerHTML=R(soundOn?'音あり':'音なし')}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audio();
@@ -185,7 +188,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(b.id==='talk'){SFX.tap();sheet.hidden?openTalk():closeTalk();return}
   if(b.id==='read'){readNow();return}
   if(b.id==='ruby'){ruby=!ruby;store.set('ruby',ruby);setRuby();SFX.tap();return}
-  if(b.id==='snd'){soundOn=!soundOn;store.set('sound',soundOn);if(!soundOn)Voice.stop();setSnd();SFX.tap();return}
+  if(b.id==='snd'){soundOn=!soundOn;store.set('sound',soundOn);if(soundOn)Voice.load();else Voice.stop();setSnd();SFX.tap();return}
   if(b.id==='help'){SFX.tap();openIntro();return}
   const a=b.dataset.act;if(!a)return;const set=!intro.hidden&&intro.contains(b)?introActs:sheet.contains(b)?tkActs:acts;if(set[a]){if(b.classList.contains('btn')||b.classList.contains('card')||b.classList.contains('gate')||b.classList.contains('tc')||b.classList.contains('opt'))SFX.tap();set[a](b.dataset.arg,b)}});
 // iPad：拡大やはね返りを止める（ボタンと、なぞって動かす所はそのまま）
@@ -195,5 +198,5 @@ let lastT=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-las
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('input'))e.preventDefault()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)Voice.stop()});
 $('#back').innerHTML=ic('back');$('#help .ibx').innerHTML=ic('help');$('#help .lb').innerHTML=R('説明');$('#talk .ibx').innerHTML=ic('talk');$('#talk .lb').innerHTML=R('相談する');$('#ruby .lb').innerHTML=R('ふりがな');
-setRuby();setSnd();readBtn();home();
+setRuby();setSnd();readBtn();home();if(soundOn)Voice.load();
 let seen=false;try{seen=!!sessionStorage.getItem('net_intro')}catch(e){}if(!seen)openIntro();
